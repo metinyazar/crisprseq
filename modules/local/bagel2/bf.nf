@@ -22,16 +22,20 @@ process BAGEL2_BF {
     task.ext.when == null || task.ext.when
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-
     """
-    BAGEL.py bf -i $foldchange -o '${meta.id}.bf' $args -e $reference_essentials -n $reference_nonessentials -c ${meta.treatment}
+    FC_COLS=\$(head -n1 ${foldchange} | cut -f3- | tr '\t' ',')
+
+    BAGEL.py bf \
+        -i ${foldchange} \
+        -o '${meta.id}.bf' \
+        -e ${reference_essentials} \
+        -n ${reference_nonessentials} \
+        -c "\${FC_COLS}"
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
         python: \$(python --version | sed 's/Python //g')
-        BAGEL2: \$( BAGEL.py version | grep -o 'Version: [0-9.]*' | awk '{print  \$2}' | grep -v '^\$')
+        BAGEL2: \$(BAGEL.py version | grep -o 'Version: [0-9.]*' | awk '{print \$2}')
     END_VERSIONS
     """
 

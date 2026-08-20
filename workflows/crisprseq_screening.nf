@@ -295,9 +295,12 @@ workflow CRISPRSEQ_SCREENING {
         //Define non essential and essential genes channels for bagel2
         ch_bagel_reference_essentials    = channel.fromPath(params.bagel_reference_essentials).first()
         ch_bagel_reference_nonessentials = channel.fromPath(params.bagel_reference_nonessentials).first()
-
-        BAGEL2_FC (
-            ch_contrasts_counts
+        if (!params.bagel2_pairs) {
+            error "Please provide --bagel2_pairs when running with --bagel2"
+        }
+        BAGEL2_FC(
+            ch_contrasts_counts,
+            file(params.bagel2_pairs)
         )
         ch_versions = ch_versions.mix(BAGEL2_FC.out.versions)
 

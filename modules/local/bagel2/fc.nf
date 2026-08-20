@@ -1,4 +1,5 @@
 process BAGEL2_FC {
+
     tag "${meta.id}"
     label 'process_single'
 
@@ -7,28 +8,32 @@ process BAGEL2_FC {
         'https://depot.galaxyproject.org/singularity/mulled-v2-1ec3f69e7819b1ab3e6f57d16594eb40ed7d6792:f94a27287a1921ce0dacd411d48acff738d3ca90-0':
         'biocontainers/mulled-v2-1ec3f69e7819b1ab3e6f57d16594eb40ed7d6792:f94a27287a1921ce0dacd411d48acff738d3ca90-0' }"
 
+
     input:
     tuple val(meta), path(count_table)
+    path pairs_tsv
 
     output:
-    tuple val(meta), path("*.foldchange")        , emit: foldchange
-    tuple val(meta), path("*.normed_readcount")  , emit: normed_counts
-    path "versions.yml"                          , emit: versions
+    tuple val(meta), path("${meta.id}.foldchange"), emit: foldchange
+    tuple val(meta), path("${meta.id}.normed_readcount"), emit: normed_counts
+    path "versions.yml", emit: versions
 
     when:
     task.ext.when == null || task.ext.when
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-
     """
-    BAGEL.py fc -i $count_table -o ${meta.id} -c $meta.reference $args
+    python ${projectDir}/bin/make_bagel2_paired_fc.py \
+        --count-table ${count_table} \
+        --pairs ${pairs_tsv} \
+        --out-foldchange ${meta.id}.foldchange \
+        --out-normed-readcount ${meta.id}.normed_readcount \
+        --pseudocount 1.0 \
+        --min-reads 0.0
+
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
         python: \$(python --version | sed 's/Python //g')
-        BAGEL2: \$( BAGEL.py version | grep -o 'Version: [0-9.]*' | awk '{print  \$2}' | grep -v '^\$')
     END_VERSIONS
     """
-
 }

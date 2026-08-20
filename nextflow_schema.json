@@ -224,6 +224,12 @@
                     "type": "boolean",
                     "description": "Parameter indicating if BAGEL2 should be run"
                 },
+                "bagel2_pairs": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "description": "TSV file defining control-treatment replicate pairing for BAGEL2 fold-change calculation."
+                },
                 "drugz": {
                     "type": "boolean",
                     "format": "file-path",
